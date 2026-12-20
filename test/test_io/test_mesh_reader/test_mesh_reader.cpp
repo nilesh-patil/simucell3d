@@ -313,6 +313,40 @@ int get_cell_types_test(){
 
 
 //---------------------------------------------------------------------------------------------------------
+// Numeric values exceeding the parser integer/double limits must raise
+// mesh_reader_exception instead of leaking std::out_of_range.
+int numeric_overflow_test(){
+
+    std::string base = std::string(PROJECT_SOURCE_DIR) + "/test/test_io/test_mesh_reader/test_meshes/";
+
+    auto expect_mesh_reader_error = [&](const std::string& file, int which) {
+        try {
+            mesh_reader reader(base + file);
+            if (which == 0) {
+                (void)reader.get_node_pos();
+            } else if (which == 1) {
+                (void)reader.read_cell_faces();
+            } else {
+                (void)reader.get_cell_types();
+            }
+        } catch (const mesh_reader_exception&) {
+            return true;
+        } catch (const std::exception&) {
+            return false;
+        }
+        return false;
+    };
+
+    bool t1 = expect_mesh_reader_error("overflow_nb_nodes.vtk", 0);
+    bool t2 = expect_mesh_reader_error("overflow_node_value.vtk", 0);
+    bool t3 = expect_mesh_reader_error("overflow_cell_type.vtk", 1);
+    bool t4 = expect_mesh_reader_error("overflow_cell_type_id.vtk", 2);
+
+    std::cout << "overflow tests: " << t1 << " " << t2 << " " << t3 << " " << t4 << std::endl;
+    return !(t1 && t2 && t3 && t4);
+}
+
+//---------------------------------------------------------------------------------------------------------
 // The main function
 int main (int argc, char** argv){
 
@@ -328,6 +362,7 @@ int main (int argc, char** argv){
     if (test_name == "read_cell_faces_test")    return read_cell_faces_test();
     if (test_name == "get_cell_mesh_test")      return get_cell_mesh_test();
     if (test_name == "get_cell_types_test")     return get_cell_types_test();
+    if (test_name == "numeric_overflow_test")   return numeric_overflow_test();
 
 
     std::cout << "TEST NAME :" << test_name << " DOES NOT EXIST" << std::endl;

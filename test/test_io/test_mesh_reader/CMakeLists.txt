@@ -26,6 +26,7 @@ add_test(NAME io_mesh_reader_get_node_pos           COMMAND test_mesh_reader get
 add_test(NAME io_mesh_reader_read_cell_faces         COMMAND test_mesh_reader read_cell_faces_test)
 add_test(NAME io_mesh_reader_get_cell_mesh         COMMAND test_mesh_reader get_cell_mesh_test)
 add_test(NAME io_mesh_reader_get_cell_types_test        COMMAND test_mesh_reader get_cell_types_test)
+add_test(NAME io_mesh_reader_numeric_overflow_test     COMMAND test_mesh_reader numeric_overflow_test)
 
 
 

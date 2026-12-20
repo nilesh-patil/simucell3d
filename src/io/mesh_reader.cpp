@@ -43,7 +43,16 @@ mesh_reader::mesh_reader(const std::string& mesh_file_path, const bool verbose) 
     }
 
     //Make sure its the correct version
-    double file_version = std::stod(match_1[1].str());
+    double file_version;
+    try{
+        file_version = std::stod(match_1[1].str());
+    }
+    catch(const std::invalid_argument&){
+        throw mesh_reader_exception("ERROR: input mesh file, impossible version conversion: " + match_1[1].str());
+    }
+    catch(const std::out_of_range&){
+        throw mesh_reader_exception("ERROR: input mesh file, impossible version conversion: " + match_1[1].str());
+    }
     if(file_version != 4.2){
         if(verbose) std::cerr << "WARNING: input vtk mesh file has a version of " << file_version << " instead of 4.2. This may cause problems" << std::endl;
     }
@@ -85,7 +94,16 @@ std::vector<double> mesh_reader::get_node_pos() const noexcept(false){
     }
 
     //Extract the number of points
-    int nb_nodes = std::stoi(match_1[1].str());
+    int nb_nodes;
+    try{
+        nb_nodes = std::stoi(match_1[1].str());
+    }
+    catch(const std::invalid_argument&){
+        throw mesh_reader_exception("ERROR: input mesh file, impossible number of points conversion: " + match_1[1].str());
+    }
+    catch(const std::out_of_range&){
+        throw mesh_reader_exception("ERROR: input mesh file, impossible number of points conversion: " + match_1[1].str());
+    }
 
     //Make sure they have the correct format
     const std::string coord_type = match_1[2].str();
@@ -132,7 +150,10 @@ std::vector<double> mesh_reader::get_node_pos() const noexcept(false){
         try{
             node_pos_value = std::stod(matches_3[0]); 
         }
-        catch(const std::invalid_argument& e){
+        catch(const std::invalid_argument&){
+            throw mesh_reader_exception("ERROR: input mesh file, impossible node value conversion: " + std::string(matches_3[0])); 
+        }
+        catch(const std::out_of_range&){
             throw mesh_reader_exception("ERROR: input mesh file, impossible node value conversion: " + std::string(matches_3[0])); 
         }
 
@@ -174,7 +195,16 @@ std::vector<std::vector<unsigned>> mesh_reader::read_cell_faces() const noexcept
     if(!std::regex_search(file_content_, match_0, rgx_0)){
         throw mesh_reader_exception("ERROR: input mesh file, could not find CELL_TYPES section"); 
     }
-    int nb_cells = std::stoi(match_0[1].str());
+    int nb_cells;
+    try{
+        nb_cells = std::stoi(match_0[1].str());
+    }
+    catch(const std::invalid_argument&){
+        throw mesh_reader_exception("ERROR: input mesh file, impossible number of cells conversion: " + match_0[1].str());
+    }
+    catch(const std::out_of_range&){
+        throw mesh_reader_exception("ERROR: input mesh file, impossible number of cells conversion: " + match_0[1].str());
+    }
 
     //Find the starting position of the cell type section
     auto type_pos_start = match_0.position(0) + match_0.length(0);
@@ -216,7 +246,10 @@ std::vector<std::vector<unsigned>> mesh_reader::read_cell_faces() const noexcept
         try{
             cell_type = std::stoi(matches_2[0]); 
         }
-        catch(const std::invalid_argument& e){
+        catch(const std::invalid_argument&){
+            throw mesh_reader_exception("ERROR: input mesh file, impossible node value conversion: " + std::string(matches_2[0])); 
+        }
+        catch(const std::out_of_range&){
             throw mesh_reader_exception("ERROR: input mesh file, impossible node value conversion: " + std::string(matches_2[0])); 
         }
 
@@ -252,7 +285,16 @@ std::vector<std::vector<unsigned>> mesh_reader::read_cell_faces() const noexcept
     auto cell_pos_start = match_3.position(0) + match_3.length(0);
 
     //Get the number of cells and the number of integers required to store all the faces
-    int nb_ints  = std::stoi(match_3[2].str());
+    int nb_ints;
+    try{
+        nb_ints = std::stoi(match_3[2].str());
+    }
+    catch(const std::invalid_argument&){
+        throw mesh_reader_exception("ERROR: input mesh file, impossible number of face data conversion: " + match_3[2].str());
+    }
+    catch(const std::out_of_range&){
+        throw mesh_reader_exception("ERROR: input mesh file, impossible number of face data conversion: " + match_3[2].str());
+    }
 
 
     //Try to determine the end position in the text of the CELL section 
@@ -294,7 +336,16 @@ std::vector<std::vector<unsigned>> mesh_reader::read_cell_faces() const noexcept
         }
 
         //The number of integer to store all the face connectivity of the cell 
-        int nb_cell_data = std::stoi(match_5[0]); 
+        int nb_cell_data;
+        try{
+            nb_cell_data = std::stoi(match_5[0]);
+        }
+        catch(const std::invalid_argument&){
+            throw mesh_reader_exception("ERROR: input mesh file, impossible cell face count conversion: " + std::string(match_5[0]));
+        }
+        catch(const std::out_of_range&){
+            throw mesh_reader_exception("ERROR: input mesh file, impossible cell face count conversion: " + std::string(match_5[0]));
+        }
 
         std::vector<unsigned> cell_face_lst;
         cell_face_lst.reserve(nb_cell_data);
@@ -312,7 +363,10 @@ std::vector<std::vector<unsigned>> mesh_reader::read_cell_faces() const noexcept
             try{
                 cell_face_lst.push_back(std::stoi(match_6[0])); 
             }
-            catch(const std::invalid_argument& e){
+            catch(const std::invalid_argument&){
+                throw mesh_reader_exception("ERROR: could not read face data of cell " + std::to_string(nb_cell_counter)); 
+            }
+            catch(const std::out_of_range&){
                 throw mesh_reader_exception("ERROR: could not read face data of cell " + std::to_string(nb_cell_counter)); 
             }
 
@@ -501,7 +555,10 @@ std::vector<short>  mesh_reader::get_cell_types() const noexcept(false){
         try{
             cell_id_value = std::stoi(matches_3[0]); 
         }
-        catch(const std::invalid_argument& e){
+        catch(const std::invalid_argument&){
+            throw mesh_reader_exception("ERROR: input mesh file, impossible cell type id conversion: " + std::string(matches_3[0])); 
+        }
+        catch(const std::out_of_range&){
             throw mesh_reader_exception("ERROR: input mesh file, impossible cell type id conversion: " + std::string(matches_3[0])); 
         }
 
